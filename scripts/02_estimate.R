@@ -75,6 +75,10 @@ for (study in studies) {
   for (v in c("age", "gender", "education", "screen_pass")) {
     z <- d
     z$balance_value <- as.numeric(z[[v]])
+    if (study == "Lucid" && v == "education") {
+      valid_codes(z$balance_value, c(1:8, -3105))
+      z$balance_value[z$balance_value %in% -3105] <- NA_real_
+    }
     target <- if (v == "screen_pass") "retention" else "balance"
     current <- get(target)
     current[[length(current) + 1]] <- cbind(study = study, variable = v, contrast(

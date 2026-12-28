@@ -91,3 +91,10 @@ testthat::test_that("single-deletion diagnostic agrees with direct fixed-share c
     permutation_check(l, "unemployment", draws = 99)
   )
 })
+testthat::test_that("Lucid education balance excludes unranked responses", {
+  b <- read.csv(file.path(root, "tabs/balance.csv"))
+  row <- subset(b, study == "Lucid" & variable == "education")
+  testthat::expect_equal(row$n, 622L)
+  means <- c(row$inparty, row$outparty)
+  testthat::expect_true(all(means >= 1 & means <= 8))
+})
