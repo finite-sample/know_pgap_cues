@@ -85,7 +85,18 @@ for (study_name in c("MTurk", "Lucid")) {
   )
 }
 stopifnot(!any(grepl("{{", lines, fixed = TRUE)))
-writeLines(lines, project_file("README.md"))
+# The related-repository workflow maintains this block outside the template.
+readme <- project_file("README.md")
+if (file.exists(readme)) {
+  current <- readLines(readme)
+  start <- which(current == "<!-- adjacent:start -->")
+  end <- which(current == "<!-- adjacent:end -->")
+  if (length(start) || length(end)) {
+    stopifnot(length(start) == 1L, length(end) == 1L, start < end)
+    lines <- c(lines, "", current[start:end])
+  }
+}
+writeLines(lines, readme)
 
 writeLines(paste0(
   "\\newcommand{\\TableStyle}{\\", table_style$font_size,
