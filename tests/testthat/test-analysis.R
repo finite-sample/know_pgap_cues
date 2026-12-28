@@ -98,3 +98,15 @@ testthat::test_that("Lucid education balance excludes unranked responses", {
   means <- c(row$inparty, row$outparty)
   testthat::expect_true(all(means >= 1 & means <= 8))
 })
+testthat::test_that("gender categories and refusals are counted separately", {
+  b <- read.csv(file.path(root, "tabs/balance.csv"))
+  testthat::expect_false("gender" %in% b$variable)
+  g <- read.csv(file.path(root, "tabs/gender_by_cue.csv"))
+  testthat::expect_equal(g$n[g$response == "Prefer not to say"], c(0, 2))
+  testthat::expect_equal(g$n[g$response == "Nonbinary"], c(0, 2))
+  for (rows in split(g, list(g$study, g$cue))) {
+    testthat::expect_equal(rows$percent, 100 * rows$n / sum(rows$n))
+  }
+  testthat::expect_equal(sum(g$n[g$study == "MTurk"]), nrow(m))
+  testthat::expect_equal(sum(g$n[g$study == "Lucid"]), nrow(l))
+})

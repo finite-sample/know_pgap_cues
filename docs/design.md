@@ -12,7 +12,11 @@ The primary estimates use full eligible samples. Screen-passed and screen-flagge
 
 Additional diagnostics include IP-clustered HC1 uncertainty (cluster-count-minus-one t critical values), within-party permutations conditional on observed arm totals (9,999 draws, fixed seed, plus-one p-values), and exact single-case deletion ranges holding original party weights fixed. These permutation tests presume exchangeability under the described assignment, rather than reconstructing an unavailable randomization algorithm. The two repeated outcomes are never treated as independent observations in a combined regression.
 
-`tabs/balance.csv` reports contrasts in demographic codes, not covariate-adjusted effects. MTurk age and education are ordinal codes; Lucid age is in years. MTurk education is asked after the experiment, although it refers to prior attainment. `tabs/retention.csv` reports differences in screen passing on a 0–1 scale and is explicitly separate from demographic diagnostics. Neither diagnostic is used to choose the primary estimator or exclusions.
+`tabs/balance.csv` reports contrasts in age and education, not covariate-adjusted effects. MTurk age and education are ordinal codes; Lucid age is in years. MTurk education is asked after the experiment, although it refers to prior attainment.
+
+`tabs/gender_by_cue.csv` reports counts and percentages within each cue group before party weighting. MTurk respondents could select “Nonbinary” or “Prefer not to say.” Each appears separately, with all partisans in the denominator. Lucid offered only “Male” and “Female.”
+
+`tabs/retention.csv` reports differences in screen passing on a 0–1 scale and is explicitly separate from demographic diagnostics. None of these diagnostics are used to choose the primary estimator or exclusions.
 
 ## Claim boundaries
 
