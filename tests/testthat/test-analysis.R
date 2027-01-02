@@ -95,15 +95,25 @@ testthat::test_that("Lucid education balance excludes unranked responses", {
   b <- read.csv(file.path(root, "tabs/balance.csv"))
   row <- subset(b, study == "Lucid" & variable == "education")
   testthat::expect_equal(row$n, 622L)
-  means <- c(row$inparty, row$outparty)
-  testthat::expect_true(all(means >= 1 & means <= 8))
+  ranked <- l[l$education %in% 1:8, ]
+  cell_means <- tapply(ranked$education, list(ranked$party, ranked$out), mean)
+  shares <- prop.table(table(l$party))
+  means <- as.vector(shares[rownames(cell_means)] %*% cell_means)
+  testthat::expect_equal(c(row$inparty, row$outparty), means)
+  testthat::expect_equal(row$estimate, means[2] - means[1])
 })
 testthat::test_that("gender categories and refusals are counted separately", {
   b <- read.csv(file.path(root, "tabs/balance.csv"))
   testthat::expect_false("gender" %in% b$variable)
   g <- read.csv(file.path(root, "tabs/gender_by_cue.csv"))
-  testthat::expect_equal(g$n[g$response == "Prefer not to say"], c(0, 2))
-  testthat::expect_equal(g$n[g$response == "Nonbinary"], c(0, 2))
+  labels <- c("Male", "Female", "Nonbinary", "Prefer not to say")
+  raw <- rbind(m[c("study", "gender", "out")], l[c("study", "gender", "out")])
+  counts <- mapply(function(study, response, cue) {
+    code <- match(response, labels)
+    opposing <- cue == "Opposing party"
+    sum(raw$study == study & raw$gender == code & raw$out == opposing)
+  }, g$study, g$response, g$cue)
+  testthat::expect_equal(g$n, unname(counts))
   for (rows in split(g, list(g$study, g$cue))) {
     testthat::expect_equal(rows$percent, 100 * rows$n / sum(rows$n))
   }
