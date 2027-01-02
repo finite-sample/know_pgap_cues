@@ -1,6 +1,6 @@
 prepared <- readRDS(prepared_data_file)
 results <- distributions <- flow <- cells <- list()
-diagnostics <- influence <- clusters <- balance <- retention <- list()
+gender <- diagnostics <- influence <- clusters <- balance <- retention <- list()
 for (study in studies) {
   raw <- prepared[[study]]
   d <- raw[raw$eligible & raw$partisan, ]
@@ -72,9 +72,25 @@ for (study in studies) {
       cluster_contrast(d, outcome)
     )
   }
-  for (v in c("age", "gender", "education", "screen_pass")) {
+  labels <- c("Male", "Female")
+  if (study == "MTurk") labels <- c(labels, "Nonbinary", "Prefer not to say")
+  codes <- valid_codes(d$gender, seq_along(labels))
+  counts <- table(
+    response = factor(codes, levels = seq_along(labels), labels = labels),
+    cue = factor(d$out, levels = 0:1, labels = c("Own party", "Opposing party")),
+    useNA = "ifany"
+  )
+  gender[[study]] <- data.frame(
+    study = study, as.data.frame(counts, responseName = "n"),
+    percent = 100 * as.vector(prop.table(counts, 2))
+  )
+  for (v in c("age", "education", "screen_pass")) {
     z <- d
     z$balance_value <- as.numeric(z[[v]])
+    if (study == "Lucid" && v == "education") {
+      valid_codes(z$balance_value, c(1:8, -3105))
+      z$balance_value[z$balance_value %in% -3105] <- NA_real_
+    }
     target <- if (v == "screen_pass") "retention" else "balance"
     current <- get(target)
     current[[length(current) + 1]] <- cbind(study = study, variable = v, contrast(
@@ -89,6 +105,7 @@ primary <- subset(results, sample == "Full")
 primary$p_holm <- NA_real_
 family <- primary$party == "Pooled" & primary$outcome %in% c("unemployment", "inflation")
 primary$p_holm[family] <- p.adjust(primary$p[family], method = "holm")
+save_table(do.call(rbind, gender), "gender_by_cue")
 save_table(results, "effects")
 save_table(primary, "primary")
 for (name in c(

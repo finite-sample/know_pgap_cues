@@ -49,6 +49,8 @@ Partisans include respondents with `pid_dem` or `pid_rep` in 1–2 and independe
 
 `preview` is 1 for Qualtrics previews. `age` is age in years. `gender`, `hhi`, `ethnicity`, `hispanic`, `education`, and `political_party` retain the provider's numeric codes; the accompanying demographic codebook supplies their labels. These are not the MTurk demographic codes.
 
+For the Lucid education row in `tabs/balance.csv`, the means summarize codes 1 through 8. “None of the above” (−3105) has no place on that scale. Two partisans selected it, both in the own-party condition. They contribute to the party weights and outcome analyses but are omitted from the education cell means and variances.
+
 `political_party` maps to Democrats for codes 1, 2, 3, and 6; Republicans for 5, 8, 9, and 10; and nonpartisans for 4 and 7. Strict identifiers use 1, 2, 9, and 10. Codes 6 and 8 are “other” respondents leaning toward a party and are included with leaners.
 
 `attention_1` … `attention_5` indicate selection of extremely, very, moderately, slightly, and not-at-all interested, respectively. Passing requires exactly options 1 and 2 and no others, with a nonmissing response. All experimental response labels are normalized to lower case and matched against the three permitted labels before conversion; unexpected values stop extraction.
